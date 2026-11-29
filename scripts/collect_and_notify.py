@@ -66,7 +66,9 @@ def classify_incident(title: str, summary: str):
     blob = f"{title} {summary}".lower()
 
     # Categoría
-    if "ransomware" in blob or "extortion" in blob:
+    if any(k in blob for k in ["leak", "darkforums", "darkforums.st", "severvault", "breachforums", "dark web", "darkweb", "forum", "dump", "filtración", "padrón", "telcel", "ine", "exposed database", "data leak"]):
+        category = "Data Leaks / Foros"
+    elif "ransomware" in blob or "extortion" in blob:
         category = "Ransomware"
     elif "zero-day" in blob or "0-day" in blob or "cve-" in blob or "cisa" in blob or "vulnerability" in blob or "flaw" in blob:
         category = "Zero-Day / CVE"
@@ -106,6 +108,7 @@ def classify_incident(title: str, summary: str):
         "Cadena de Suministro": "Auditar dependencias, repositorios y paquetes descargados recientemente; verificar firmas digitales y rotar tokens CI/CD con MFA resistente a phishing.",
         "Ciberespionaje": "Revisar logs de autenticación, cazar persistencia (túneles SSH/web shells) y endurecer controles de tráfico saliente (egress).",
         "Infraestructura Crítica": "Aplicar microsegmentación OT/IT, reforzar monitoreo continuo 24/7 y validar planes de contingencia operativa.",
+        "Data Leaks / Foros": "Verificar exposición de dominios/CURP/correos en muestras filtradas, rotar credenciales, activar MFA resistente a phishing y proteger líneas contra SIM swapping.",
         "Brecha de Datos": "Auditar cuentas y sesiones activas, forzar rotación de credenciales expuestas, exigir MFA y alertar ante campañas de phishing derivadas.",
     }
     return category, severity, region, country, lat, lng, mitigations[category]
