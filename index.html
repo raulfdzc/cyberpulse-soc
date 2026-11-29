@@ -1,0 +1,997 @@
+<!DOCTYPE html>
+<html lang="es" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CyberPulse Global SOC — Portal de Inteligencia y Noticias de Ciberseguridad</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/topojson-client@3.1.0/dist/topojson-client.min.js"></script>
+  <style>
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: #020617;
+      color: #f1f5f9;
+    }
+    .glass-panel {
+      background: rgba(15, 23, 42, 0.85);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(51, 65, 85, 0.7);
+    }
+    .map-land {
+      fill: #1e293b;
+      stroke: #334155;
+      stroke-width: 0.6;
+      transition: fill 0.2s ease;
+    }
+    .map-land:hover {
+      fill: #273549;
+    }
+    .pulse-ring {
+      animation: pulseRing 2.2s cubic-bezier(0.215, 0.61, 0.355, 1) infinite;
+      transform-box: fill-box;
+      transform-origin: center;
+    }
+    @keyframes pulseRing {
+      0% { transform: scale(0.9); opacity: 0.85; }
+      70% { transform: scale(1.9); opacity: 0; }
+      100% { transform: scale(1.9); opacity: 0; }
+    }
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: #0f172a; }
+    ::-webkit-scrollbar-thumb { background: #334155; border-radius: 4px; }
+    ::-webkit-scrollbar-thumb:hover { background: #475569; }
+  </style>
+</head>
+<body class="min-h-screen antialiased selection:bg-cyan-500/30 selection:text-cyan-200">
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden items-center gap-2.5 rounded-xl border border-cyan-500/40 bg-slate-900/95 px-4 py-3 text-sm font-medium text-cyan-100 shadow-2xl">
+    <span class="h-2 w-2 rounded-full bg-cyan-400"></span>
+    <span id="toast-msg">Acción completada</span>
+  </div>
+
+  <!-- Header -->
+  <header class="sticky top-0 z-30 border-b border-slate-800/80 bg-slate-950/90 backdrop-blur-md">
+    <div class="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-3.5 sm:px-6">
+      <div class="flex items-center gap-3">
+        <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-cyan-500 to-blue-600 text-white shadow-lg shadow-cyan-500/20">
+          <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+          </svg>
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="text-base font-bold tracking-tight text-white sm:text-lg">CyberPulse Global SOC</h1>
+            <span class="inline-flex items-center gap-1 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2 py-0.5 text-[11px] font-semibold text-emerald-300">
+              <span class="h-1.5 w-1.5 animate-pulse rounded-full bg-emerald-400"></span>
+              Monitoreo Activo
+            </span>
+          </div>
+          <p class="text-xs text-slate-400">Inteligencia global de ciberataques, brechas, ransomware y Zero-Day · Última actualización: <span id="last-updated">28 Nov 2026</span></p>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2">
+        <button id="btn-export-csv" type="button" class="inline-flex items-center gap-1.5 rounded-lg border border-slate-700 bg-slate-900 px-3 py-1.5 text-xs font-medium text-slate-200 transition hover:border-cyan-500/50 hover:text-cyan-300">
+          <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5 5-5M12 15V3"/></svg>
+          Exportar CSV
+        </button>
+        <button id="btn-export-json" type="button" class="inline-flex items-center gap-1.5 rounded-lg border border-slate-700 bg-slate-900 px-3 py-1.5 text-xs font-medium text-slate-200 transition hover:border-cyan-500/50 hover:text-cyan-300">
+          <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4"/></svg>
+          Exportar JSON
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="mx-auto max-w-7xl space-y-6 px-4 py-6 sm:px-6">
+
+    <!-- KPI Summary Row -->
+    <section class="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
+      <div class="glass-panel rounded-2xl p-4">
+        <p class="text-xs font-medium uppercase tracking-wider text-slate-400">Incidentes Monitoreados</p>
+        <div class="mt-2 flex items-baseline justify-between">
+          <span id="kpi-total" class="text-2xl font-extrabold text-white sm:text-3xl">14</span>
+          <span class="rounded-md bg-cyan-500/15 px-2 py-0.5 text-xs font-semibold text-cyan-300">Global</span>
+        </div>
+        <p class="mt-1 text-xs text-slate-400">Noviembre 2026 (fuentes verificadas)</p>
+      </div>
+
+      <div class="glass-panel rounded-2xl p-4">
+        <p class="text-xs font-medium uppercase tracking-wider text-slate-400">Severidad Crítica</p>
+        <div class="mt-2 flex items-baseline justify-between">
+          <span id="kpi-critical" class="text-2xl font-extrabold text-rose-400 sm:text-3xl">0</span>
+          <span class="rounded-md bg-rose-500/15 px-2 py-0.5 text-xs font-semibold text-rose-300">Prioridad 1</span>
+        </div>
+        <p class="mt-1 text-xs text-slate-400">Infraestructura, defensa y Zero-Day</p>
+      </div>
+
+      <div class="glass-panel rounded-2xl p-4">
+        <p class="text-xs font-medium uppercase tracking-wider text-slate-400">Malware en LATAM (12m)</p>
+        <div class="mt-2 flex items-baseline justify-between">
+          <span class="text-2xl font-extrabold text-amber-400 sm:text-3xl">592M</span>
+          <span class="rounded-md bg-amber-500/15 px-2 py-0.5 text-xs font-semibold text-amber-300">102M México</span>
+        </div>
+        <p class="mt-1 text-xs text-slate-400">Kaspersky Panorama Nov 2026</p>
+      </div>
+
+      <div class="glass-panel rounded-2xl p-4">
+        <p class="text-xs font-medium uppercase tracking-wider text-slate-400">En Seguimiento</p>
+        <div class="mt-2 flex items-baseline justify-between">
+          <span id="kpi-watchlist" class="text-2xl font-extrabold text-emerald-400 sm:text-3xl">0</span>
+          <span class="rounded-md bg-emerald-500/15 px-2 py-0.5 text-xs font-semibold text-emerald-300">Watchlist</span>
+        </div>
+        <p class="mt-1 text-xs text-slate-400">Casos guardados localmente</p>
+      </div>
+    </section>
+
+    <!-- Map + Charts Row -->
+    <section class="grid grid-cols-1 gap-6 lg:grid-cols-12">
+      <!-- World Threat Map -->
+      <div class="glass-panel flex flex-col rounded-2xl p-4 sm:p-5 lg:col-span-7">
+        <div class="mb-3 flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-sm font-bold text-white sm:text-base">Mapa Mundial de Incidentes Activos</h2>
+            <p class="text-xs text-slate-400">Haz clic en cualquier nodo para inspeccionar el ataque y su fuente</p>
+          </div>
+          <div class="flex items-center gap-3 text-[11px] text-slate-300">
+            <span class="flex items-center gap-1"><span class="h-2.5 w-2.5 rounded-full bg-rose-500"></span>Crítica</span>
+            <span class="flex items-center gap-1"><span class="h-2.5 w-2.5 rounded-full bg-amber-400"></span>Alta</span>
+          </div>
+        </div>
+        <div id="map-container" class="relative h-72 w-full overflow-hidden rounded-xl border border-slate-800 bg-slate-950/70 sm:h-80">
+          <div id="map-loading" class="flex h-full items-center justify-center text-xs text-slate-400">
+            Cargando proyección cartográfica global...
+          </div>
+          <div id="map-tooltip" class="pointer-events-none absolute z-20 hidden max-w-xs rounded-lg border border-slate-700 bg-slate-900/95 px-3 py-2 text-xs text-slate-100 shadow-xl"></div>
+        </div>
+      </div>
+
+      <!-- Charts Column -->
+      <div class="flex flex-col gap-6 lg:col-span-5">
+        <div class="glass-panel rounded-2xl p-4 sm:p-5">
+          <h2 class="text-sm font-bold text-white">Distribución por Vector de Ataque</h2>
+          <p class="mb-3 text-xs text-slate-400">Clasificación de los incidentes recopilados</p>
+          <div class="relative h-64 sm:h-72">
+            <canvas id="categoryChart"></canvas>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Navigation Tabs -->
+    <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 pb-3">
+      <div class="flex flex-wrap gap-2" role="tablist">
+        <button data-tab="feed" type="button" class="tab-btn rounded-xl bg-cyan-500/20 px-4 py-2 text-xs font-semibold text-cyan-300 ring-1 ring-cyan-500/40 transition sm:text-sm">
+          Noticias e Incidentes (<span id="count-feed">14</span>)
+        </button>
+        <button data-tab="vulnerabilities" type="button" class="tab-btn rounded-xl bg-slate-900 px-4 py-2 text-xs font-semibold text-slate-400 ring-1 ring-slate-800 transition hover:text-slate-200 sm:text-sm">
+          Radar Zero-Day & CISA KEV
+        </button>
+        <button data-tab="latam" type="button" class="tab-btn rounded-xl bg-slate-900 px-4 py-2 text-xs font-semibold text-slate-400 ring-1 ring-slate-800 transition hover:text-slate-200 sm:text-sm">
+          Foco LATAM y México
+        </button>
+        <button data-tab="watchlist" type="button" class="tab-btn rounded-xl bg-slate-900 px-4 py-2 text-xs font-semibold text-slate-400 ring-1 ring-slate-800 transition hover:text-slate-200 sm:text-sm">
+          Seguimiento (<span id="count-watchlist">0</span>)
+        </button>
+      </div>
+    </div>
+
+    <!-- TAB 1 & TAB 4: Feed & Watchlist -->
+    <section id="panel-feed" class="space-y-4">
+      <!-- Filter Bar -->
+      <div class="glass-panel grid grid-cols-1 gap-3 rounded-2xl p-4 sm:grid-cols-2 lg:grid-cols-12">
+        <div class="lg:col-span-4">
+          <label for="filter-search" class="mb-1 block text-[11px] font-semibold uppercase tracking-wider text-slate-400">Buscar</label>
+          <input id="filter-search" type="text" placeholder="Ej. pCloud, FBI, CVE, México, DWP..." class="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-slate-100 placeholder-slate-500 focus:border-cyan-500 focus:outline-none" />
+        </div>
+        <div class="lg:col-span-3">
+          <label for="filter-region" class="mb-1 block text-[11px] font-semibold uppercase tracking-wider text-slate-400">Región</label>
+          <select id="filter-region" class="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-slate-100 focus:border-cyan-500 focus:outline-none">
+            <option value="Todas">Todas las regiones</option>
+            <option value="Norteamérica">Norteamérica</option>
+            <option value="Europa">Europa</option>
+            <option value="Asia-Pacífico">Asia-Pacífico</option>
+            <option value="Latinoamérica">Latinoamérica</option>
+            <option value="Global">Alcance Global</option>
+          </select>
+        </div>
+        <div class="lg:col-span-2">
+          <label for="filter-category" class="mb-1 block text-[11px] font-semibold uppercase tracking-wider text-slate-400">Categoría</label>
+          <select id="filter-category" class="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-slate-100 focus:border-cyan-500 focus:outline-none">
+            <option value="Todas">Todas</option>
+            <option value="Brecha de Datos">Brecha de Datos</option>
+            <option value="Infraestructura Crítica">Infraestructura Crítica</option>
+            <option value="Zero-Day / CVE">Zero-Day / CVE</option>
+            <option value="Cadena de Suministro">Cadena de Suministro</option>
+            <option value="Ciberespionaje">Ciberespionaje</option>
+            <option value="Ransomware">Ransomware</option>
+          </select>
+        </div>
+        <div class="lg:col-span-2">
+          <label for="filter-severity" class="mb-1 block text-[11px] font-semibold uppercase tracking-wider text-slate-400">Severidad</label>
+          <select id="filter-severity" class="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-slate-100 focus:border-cyan-500 focus:outline-none">
+            <option value="Todas">Todas</option>
+            <option value="Crítica">Crítica</option>
+            <option value="Alta">Alta</option>
+          </select>
+        </div>
+        <div class="flex items-end lg:col-span-1">
+          <button id="btn-reset-filters" type="button" class="w-full rounded-xl border border-slate-700 bg-slate-800/80 px-3 py-2 text-xs font-semibold text-slate-200 transition hover:bg-slate-700">
+            Limpiar
+          </button>
+        </div>
+      </div>
+
+      <!-- Cards Grid -->
+      <div id="incidents-grid" class="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3"></div>
+    </section>
+
+    <!-- TAB 2: Zero-Day & CISA KEV -->
+    <section id="panel-vulnerabilities" class="hidden space-y-4">
+      <div class="glass-panel overflow-hidden rounded-2xl">
+        <div class="border-b border-slate-800 px-5 py-4">
+          <h2 class="text-base font-bold text-white">Vulnerabilidades Activamente Explotadas (Zero-Day y CISA KEV)</h2>
+          <p class="text-xs text-slate-400">Fallos críticos confirmados en explotación activa durante noviembre de 2026</p>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-sm">
+            <thead class="border-b border-slate-800 bg-slate-900/70 text-xs uppercase tracking-wider text-slate-400">
+              <tr>
+                <th class="px-5 py-3">Identificador</th>
+                <th class="px-5 py-3">Producto / Tecnología</th>
+                <th class="px-5 py-3">Impacto Técnico</th>
+                <th class="px-5 py-3">Estado</th>
+                <th class="px-5 py-3">Fuente</th>
+              </tr>
+            </thead>
+            <tbody id="cve-table-body" class="divide-y divide-slate-800/80 text-slate-200"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: LATAM & México -->
+    <section id="panel-latam" class="hidden space-y-4">
+      <div class="grid grid-cols-1 gap-6 lg:grid-cols-2">
+        <div class="glass-panel rounded-2xl p-5">
+          <span class="rounded-full bg-amber-500/15 px-2.5 py-1 text-xs font-semibold text-amber-300">América Latina y México</span>
+          <h2 class="mt-3 text-lg font-bold text-white">Panorama de Amenazas Regional (Noviembre 2026)</h2>
+          <ul class="mt-4 space-y-3 text-sm text-slate-300">
+            <li class="rounded-xl border border-slate-800 bg-slate-950/60 p-3.5">
+              <strong class="text-white">592 millones de ataques de malware en LATAM:</strong> registrados en los últimos 12 meses según el Panorama de Amenazas de Kaspersky publicado el 17 de noviembre de 2026.
+              <a href="https://boletin.mx/2026/11/17/mexico-segundo-pais-mas-atacado-por-malware-en-latam-del-2026/" target="_blank" rel="noopener noreferrer" class="ml-1 text-cyan-400 underline hover:text-cyan-300">Ver reporte</a>
+            </li>
+            <li class="rounded-xl border border-slate-800 bg-slate-950/60 p-3.5">
+              <strong class="text-white">México, 2.º país más atacado de la región:</strong> acumuló 102 millones de intentos de malware en 12 meses y concentra el 17.93% del ransomware regional, con el sector servicios como el más golpeado (19.66%).
+              <a href="https://zettatek.com/ransomware-mexico-sector-mas-atacado-2026/" target="_blank" rel="noopener noreferrer" class="ml-1 text-cyan-400 underline hover:text-cyan-300">Ver análisis</a>
+            </li>
+            <li class="rounded-xl border border-slate-800 bg-slate-950/60 p-3.5">
+              <strong class="text-white">Repunte global de ransomware (+23% en octubre):</strong> la actividad de ransomware aumentó 23% en octubre y 25.5% en LATAM en lo que va de 2026, sumando incidentes contra banca y eventos deportivos en noviembre.
+              <a href="https://www.excelsior.com.mx/tecnologia/aumento-ciberataques-ransomware" target="_blank" rel="noopener noreferrer" class="ml-1 text-cyan-400 underline hover:text-cyan-300">Excélsior</a>
+            </li>
+          </ul>
+        </div>
+        <div class="glass-panel rounded-2xl p-5">
+          <h2 class="text-base font-bold text-white">Comparativa Regional de Severidad</h2>
+          <p class="mb-3 text-xs text-slate-400">Incidentes críticos vs. altos por región geográfica</p>
+          <div class="relative h-72">
+            <canvas id="regionChart"></canvas>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Incident Detail Modal -->
+  <div id="incident-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/80 p-4 backdrop-blur-sm">
+    <div class="glass-panel max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-2xl p-6 shadow-2xl">
+      <div class="flex items-start justify-between gap-4">
+        <div>
+          <div id="modal-badges" class="flex flex-wrap items-center gap-2"></div>
+          <h3 id="modal-title" class="mt-2 text-xl font-bold text-white"></h3>
+          <p id="modal-meta" class="mt-1 text-xs text-slate-400"></p>
+        </div>
+        <button id="modal-close" type="button" class="rounded-lg border border-slate-700 bg-slate-900 p-2 text-slate-400 transition hover:text-white" aria-label="Cerrar">
+          <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <div class="mt-5 space-y-4 text-sm text-slate-300">
+        <div class="rounded-xl border border-slate-800 bg-slate-950/60 p-4">
+          <h4 class="text-xs font-bold uppercase tracking-wider text-cyan-400">Resumen del Incidente</h4>
+          <p id="modal-summary" class="mt-1.5 leading-relaxed"></p>
+        </div>
+        <div class="rounded-xl border border-slate-800 bg-slate-950/60 p-4">
+          <h4 class="text-xs font-bold uppercase tracking-wider text-rose-400">Impacto Confirmado</h4>
+          <p id="modal-impact" class="mt-1.5 leading-relaxed"></p>
+        </div>
+        <div class="rounded-xl border border-slate-800 bg-slate-950/60 p-4">
+          <h4 class="text-xs font-bold uppercase tracking-wider text-emerald-400">Mitigación Recomendada</h4>
+          <p id="modal-mitigation" class="mt-1.5 leading-relaxed"></p>
+        </div>
+      </div>
+
+      <div class="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-slate-800 pt-4">
+        <button id="modal-watchlist-btn" type="button" class="rounded-xl border border-slate-700 bg-slate-900 px-4 py-2 text-xs font-semibold text-slate-200 transition hover:border-emerald-500/50 hover:text-emerald-300"></button>
+        <a id="modal-source-link" href="https://thehackernews.com/" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 rounded-xl bg-cyan-500 px-4 py-2 text-xs font-bold text-slate-950 transition hover:bg-cyan-400">
+          Leer fuente original
+          <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M14 3h7v7m0-7L10 14M5 5H3v16h16v-2"/></svg>
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let INCIDENTS = [
+      {
+        id: "inc-01",
+        title: "Ciberataque a pCloud Pass expone correos electrónicos e intentos de acceso",
+        date: "2026-11-28",
+        region: "Global",
+        country: "Suiza / Global",
+        lat: 47.3769,
+        lng: 8.5417,
+        category: "Brecha de Datos",
+        severity: "Alta",
+        cve: "N/A",
+        summary: "El gestor de contraseñas pCloud Pass confirmó haber sido objetivo de un ciberataque tras reportes de usuarios sobre dispositivos desconocidos conectados a sus cuentas.",
+        impact: "Exposición de un número reducido de direcciones de correo de usuarios de pCloud Pass e intentos de inicio de sesión. Las bóvedas cifradas de contraseñas y pCloud Cloud Storage no resultaron comprometidas.",
+        mitigation: "Revisar sesiones activas, habilitar autenticación multifactor (MFA) y desconfiar de correos de phishing que soliciten la contraseña maestra.",
+        sourceName: "The Hacker News",
+        sourceUrl: "https://thehackernews.com/2026/11/pcloud-password-manager-hit-by-cyber.html"
+      },
+      {
+        id: "inc-02",
+        title: "Hackers acceden a Cloud One, la red digital clave de la Fuerza Aérea de EE. UU.",
+        date: "2026-11-28",
+        region: "Norteamérica",
+        country: "Estados Unidos",
+        lat: 38.8719,
+        lng: -77.0563,
+        category: "Infraestructura Crítica",
+        severity: "Crítica",
+        cve: "N/A",
+        summary: "Un grupo de atacantes logró infiltrarse en Cloud One, la infraestructura en la nube de la Fuerza Aérea estadounidense operada por Leidos, durante una actualización de la plataforma.",
+        impact: "Brecha detectada en el último mes en una red militar estratégica; las autoridades investigan el alcance real y la atribución del ataque.",
+        mitigation: "Segmentación estricta de cargas de trabajo en la nube, auditoría de identidades privilegiadas y monitoreo continuo de cambios durante ventanas de mantenimiento.",
+        sourceName: "Cadena SER",
+        sourceUrl: "https://cadenaser.com/nacional/2026/11/28/un-grupo-de-hackers-accede-a-cloud-one-la-red-digital-clave-de-la-fuerza-aerea-de-eeuu-cadena-ser/"
+      },
+      {
+        id: "inc-03",
+        title: "Ciberataque paraliza servicios en línea de pensiones y prestaciones del Reino Unido (DWP)",
+        date: "2026-11-28",
+        region: "Europa",
+        country: "Reino Unido",
+        lat: 51.5072,
+        lng: -0.1276,
+        category: "Infraestructura Crítica",
+        severity: "Crítica",
+        cve: "N/A",
+        summary: "El Department for Work and Pensions (DWP), el ministerio con mayor gasto del Reino Unido, confirmó un ciberataque que obligó a desconectar casi todos sus portales de beneficios y pensiones.",
+        impact: "Interrupción masiva de servicios digitales ciudadanos; el gobierno indicó que los pagos regulares de pensiones y ayudas no se vieron afectados.",
+        mitigation: "Aislamiento de servicios expuestos, verificación forense de integridad antes de la restauración y planes de contingencia offline.",
+        sourceName: "The Guardian",
+        sourceUrl: "https://www.theguardian.com/technology/2026/nov/28/department-for-work-and-pensions-cyber-attack-benefits-pension-services"
+      },
+      {
+        id: "inc-04",
+        title: "Grupo WeaveLotus ejecuta campaña de ciberespionaje en el Sudeste Asiático",
+        date: "2026-11-27",
+        region: "Asia-Pacífico",
+        country: "Tailandia / Filipinas / Indonesia",
+        lat: 13.7563,
+        lng: 100.5018,
+        category: "Ciberespionaje",
+        severity: "Alta",
+        cve: "Múltiples (GeoServer, Laravel)",
+        summary: "SOCRadar documentó al grupo WeaveLotus (presuntamente vinculado a Vietnam) atacando organismos militares, gubernamentales y legislativos para obtener inteligencia sobre acuerdos del Mar de China Meridional.",
+        impact: "Cinco intrusiones confirmadas en Tailandia y Filipinas y tareas de reconocimiento en Indonesia mediante túneles SSH inversos.",
+        mitigation: "Parchear GeoServer, JasperReports y osTicket, deshabilitar modo debug en Laravel y restringir túneles SSH salientes.",
+        sourceName: "The Hacker News",
+        sourceUrl: "https://thehackernews.com/"
+      },
+      {
+        id: "inc-05",
+        title: "Suiza confirma primeros ciberataques asistidos por agentes de IA contra infraestructura crítica",
+        date: "2026-11-27",
+        region: "Europa",
+        country: "Suiza",
+        lat: 46.9480,
+        lng: 7.4474,
+        category: "Infraestructura Crítica",
+        severity: "Crítica",
+        cve: "N/A",
+        summary: "El Centro Nacional de Ciberseguridad de Suiza (NCSC) reveló 5 ataques ejecutados con ayuda de agentes de IA en días recientes, logrando intrusión en 4 de ellos.",
+        impact: "Tres de los ataques apuntaron a operadores de infraestructura crítica (dos exitosos), aunque sin interrupciones operativas graves reportadas.",
+        mitigation: "Detección basada en comportamiento anómalo a alta velocidad, autenticación resistente a phishing y endurecimiento de perímetros.",
+        sourceName: "The Hacker News",
+        sourceUrl: "https://thehackernews.com/"
+      },
+      {
+        id: "inc-06",
+        title: "Zero-Day sin parche en Cacti (4HTTP2SHELL) permite RCE en 4 peticiones HTTP",
+        date: "2026-11-27",
+        region: "Global",
+        country: "Global",
+        lat: 48.8566,
+        lng: 2.3522,
+        category: "Zero-Day / CVE",
+        severity: "Crítica",
+        cve: "4HTTP2SHELL (Sin CVE aún)",
+        summary: "Se publicó un exploit de prueba de concepto para Cacti Core 1.2.31 que permite ejecución remota de código sin autenticación cuando la cuenta 'guest' está habilitada.",
+        impact: "Compromiso total del servidor de monitoreo Cacti con solo 4 peticiones HTTP sin credenciales.",
+        mitigation: "Deshabilitar inmediatamente la cuenta de invitado ('guest') en Cacti y restringir el acceso al panel de administración mediante VPN o listas de control de acceso.",
+        sourceName: "The Hacker News",
+        sourceUrl: "https://thehackernews.com/"
+      },
+      {
+        id: "inc-07",
+        title: "Instaladores oficiales de Q-Dir y DesktopOK troyanizados con RAT Python",
+        date: "2026-11-27",
+        region: "Global",
+        country: "Alemania / Global",
+        lat: 52.5200,
+        lng: 13.4050,
+        category: "Cadena de Suministro",
+        severity: "Alta",
+        cve: "N/A",
+        summary: "Investigadores de AhnLab detectaron que los instaladores oficiales y el mecanismo de actualización de Q-Dir y DesktopOK en SoftwareOK fueron alterados.",
+        impact: "Despliegue silencioso de un troyano de acceso remoto (RAT) basado en Python en equipos Windows que descargaron o actualizaron estas utilidades.",
+        mitigation: "Verificar firmas digitales y hashes SHA-256 antes de instalar utilidades de terceros y bloquear ejecuciones anómalas de Python.",
+        sourceName: "The Hacker News",
+        sourceUrl: "https://thehackernews.com/"
+      },
+      {
+        id: "inc-08",
+        title: "1Password sufre brecha en sistemas backend tras compromiso de cuenta de GitHub",
+        date: "2026-11-26",
+        region: "Norteamérica",
+        country: "Canadá / Global",
+        lat: 43.6532,
+        lng: -79.3832,
+        category: "Brecha de Datos",
+        severity: "Alta",
+        cve: "N/A",
+        summary: "1Password informó un incidente de seguridad en sus sistemas backend originado por el compromiso de una cuenta de GitHub.",
+        impact: "Acceso no autorizado a nombres y correos electrónicos de un subconjunto de clientes, además de código fuente; las bóvedas y claves secretas no fueron comprometidas.",
+        mitigation: "Rotar tokens y credenciales de GitHub, aplicar llaves FIDO2/WebAuthn obligatorias en repositorios y alertar a usuarios ante phishing.",
+        sourceName: "The Hacker News",
+        sourceUrl: "https://thehackernews.com/"
+      },
+      {
+        id: "inc-09",
+        title: "Campaña PolinRider vinculada a Corea del Norte envenena más de 7,600 repositorios en GitHub",
+        date: "2026-11-26",
+        region: "Asia-Pacífico",
+        country: "Corea del Norte / Global",
+        lat: 39.0392,
+        lng: 125.7625,
+        category: "Cadena de Suministro",
+        severity: "Crítica",
+        cve: "N/A",
+        summary: "La operación PolinRider comprometió más de 7,600 repositorios legítimos de desarrolladores en GitHub, inyectando un cargador Python oculto en paquetes utils o conftest.py.",
+        impact: "Infección automática de desarrolladores al clonar, ejecutar o importar los proyectos afectados desde febrero de 2025 hasta noviembre de 2026.",
+        mitigation: "Auditar archivos conftest.py y dependencias antes de ejecutar código clonado y usar entornos aislados (devcontainers/sandboxes).",
+        sourceName: "The Hacker News",
+        sourceUrl: "https://thehackernews.com/"
+      },
+      {
+        id: "inc-10",
+        title: "Drupal advierte explotación activa de fallo crítico CVE-2026-136716 (Site Takeover)",
+        date: "2026-11-27",
+        region: "Global",
+        country: "Global",
+        lat: 50.8503,
+        lng: 4.3517,
+        category: "Zero-Day / CVE",
+        severity: "Crítica",
+        cve: "CVE-2026-136716",
+        summary: "Drupal reveló una vulnerabilidad altamente crítica en el instalador (/core/install.php) relacionada con Fail2Install (CVE-2026-132165), confirmando explotación activa en producción.",
+        impact: "Atacantes no autenticados pueden tomar control total de sitios Drupal en estados de instalación incompletos o inusuales.",
+        mitigation: "Aplicar inmediatamente los parches de seguridad de Drupal publicados el 26-27 de noviembre y bloquear el acceso externo a /core/install.php.",
+        sourceName: "Aviatrix Threat Research",
+        sourceUrl: "https://aviatrix.ai/threat-research-center/drupal-access-bypass-cve-2026-136716-site-takeover-exploited/"
+      },
+      {
+        id: "inc-11",
+        title: "FinCEN del Tesoro de EE. UU. desconecta sistemas tras intrusión cibernética",
+        date: "2026-11-25",
+        region: "Norteamérica",
+        country: "Estados Unidos",
+        lat: 38.8977,
+        lng: -77.0365,
+        category: "Infraestructura Crítica",
+        severity: "Alta",
+        cve: "N/A",
+        summary: "La Red de Control de Delitos Financieros (FinCEN) del Departamento del Tesoro de EE. UU. sufrió acceso no autorizado en un subconjunto limitado de sus sistemas.",
+        impact: "Desconexión preventiva de servicios y extensión de plazos para reportes bancarios BSA (orden FIN-2026-R002) hasta el 30 de diciembre.",
+        mitigation: "Monitoreo reforzado en canales de transferencia segura (SDT) y validación de integridad de reportes financieros.",
+        sourceName: "The Hacker News",
+        sourceUrl: "https://thehackernews.com/"
+      },
+      {
+        id: "inc-12",
+        title: "FBI investiga presunta brecha en su base nacional de antecedentes penales (NCIC)",
+        date: "2026-11-21",
+        region: "Norteamérica",
+        country: "Estados Unidos",
+        lat: 38.8951,
+        lng: -77.0249,
+        category: "Brecha de Datos",
+        severity: "Crítica",
+        cve: "N/A",
+        summary: "El FBI investiga un aparente hackeo a la base National Crime Information Center (NCIC), utilizada por agencias policiales federales, estatales y locales (19.3 millones de registros).",
+        impact: "Segunda brecha reciente contra sistemas del FBI en pocos meses, poniendo en riesgo datos sensibles de órdenes de arresto y antecedentes.",
+        mitigation: "Revisión de credenciales interinstitucionales CJIS, rotación de certificados y auditoría de consultas masivas.",
+        sourceName: "AP News",
+        sourceUrl: "https://apnews.com/article/fbi-database-ncic-hack-d066cff87a64a564db0a00172c124972"
+      },
+      {
+        id: "inc-13",
+        title: "Zero-Day en Microsoft Outlook (CVE-2026-124194) explotado para robar hashes NTLM",
+        date: "2026-11-11",
+        region: "Global",
+        country: "Global",
+        lat: 47.6062,
+        lng: -122.3321,
+        category: "Zero-Day / CVE",
+        severity: "Crítica",
+        cve: "CVE-2026-124194",
+        summary: "Microsoft y CISA confirmaron la explotación activa de una vulnerabilidad zero-day en Outlook que expone datos de autenticación NTLM.",
+        impact: "Robo de hashes NTLM permitiendo ataques de retransmisión (relay) y escalamiento de privilegios en redes corporativas.",
+        mitigation: "Aplicar parches de noviembre de Microsoft, bloquear tráfico SMB saliente (puerto 445) y habilitar firma SMB / protección extendida.",
+        sourceName: "SOC Prime",
+        sourceUrl: "https://socprime.com/blog/cve-2026-124194-microsoft-outlook-zero-day-exploited-to-steal-ntlm-hashes/"
+      },
+      {
+        id: "inc-14",
+        title: "Ransomware crece 23% y México registra 102 millones de ataques de malware",
+        date: "2026-11-26",
+        region: "Latinoamérica",
+        country: "México / LATAM",
+        lat: 19.4326,
+        lng: -99.1332,
+        category: "Ransomware",
+        severity: "Alta",
+        cve: "N/A",
+        summary: "Reportes de Kaspersky (17 nov) y firmas internacionales (26 nov) alertan sobre 592 millones de ataques de malware en LATAM en 12 meses y un alza del 23% en ransomware.",
+        impact: "México es el 2.º país más atacado de LATAM (102M de detecciones) y concentra el 17.93% del ransomware regional, afectando principalmente al sector servicios.",
+        mitigation: "Copias de seguridad inmutables 3-2-1, EDR gestionado 24/7, parches prioritarios en VPN/servicios expuestos y simulacros de phishing.",
+        sourceName: "Boletín.mx / Excélsior",
+        sourceUrl: "https://boletin.mx/2026/11/17/mexico-segundo-pais-mas-atacado-por-malware-en-latam-del-2026/"
+      }
+    ];
+
+    let KEV_LIST = [
+      { id: "CVE-2026-136716", product: "Drupal Core (Fail2Install)", impact: "Toma de control total de sitio sin autenticación", status: "Explotación activa", url: "https://aviatrix.ai/threat-research-center/drupal-access-bypass-cve-2026-136716-site-takeover-exploited/" },
+      { id: "4HTTP2SHELL (Cacti)", product: "Cacti Core 1.2.31", impact: "Ejecución remota de código en 4 peticiones HTTP (guest activo)", status: "Zero-Day sin parche", url: "https://thehackernews.com/" },
+      { id: "CVE-2026-124194", product: "Microsoft Outlook", impact: "Exposición y robo de hashes NTLM", status: "CISA KEV (Nov 2026)", url: "https://socprime.com/blog/cve-2026-124194-microsoft-outlook-zero-day-exploited-to-steal-ntlm-hashes/" },
+      { id: "CVE-2026-120705 / 129243", product: "GeoServer (gs-wfs-core / gs-ows)", impact: "Lectura arbitraria de archivos y omisión de autorización (CVSS 8.6-8.8)", status: "Explotación activa", url: "https://thehackernews.com/" },
+      { id: "CVE-2026-133303 (+4)", product: "Mitel MiCollab AWV", impact: "Inyección XML y ejecución de comandos arbitrarios (CVSS 9.0)", status: "CISA KEV (26 Nov 2026)", url: "https://www.cisa.gov/known-exploited-vulnerabilities-catalog" },
+      { id: "CVE-2026-76460", product: "Cisco ISE y ISE-PIC", impact: "Vulnerabilidad Zero-Day de severidad máxima", status: "CISA KEV", url: "https://www.esentire.com/security-advisories/maximum-severity-zero-day-vulnerability-impacting-cisco-ise-and-ise-pic-cve-2026-76460" }
+    ];
+
+    const state = {
+      activeTab: "feed",
+      search: "",
+      region: "Todas",
+      category: "Todas",
+      severity: "Todas",
+      watchlist: [],
+      selectedIncidentId: null
+    };
+
+    try {
+      const saved = localStorage.getItem("cyberpulse_watchlist_v1");
+      if (saved) state.watchlist = JSON.parse(saved);
+    } catch (e) {
+      state.watchlist = [];
+    }
+
+    function saveWatchlist() {
+      try {
+        localStorage.setItem("cyberpulse_watchlist_v1", JSON.stringify(state.watchlist));
+      } catch (e) {}
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById("toast");
+      document.getElementById("toast-msg").textContent = msg;
+      toast.classList.remove("hidden");
+      toast.classList.add("flex");
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => {
+        toast.classList.add("hidden");
+        toast.classList.remove("flex");
+      }, 2800);
+    }
+
+    function getFilteredIncidents() {
+      return INCIDENTS.filter((item) => {
+        if (state.activeTab === "watchlist" && !state.watchlist.includes(item.id)) return false;
+        if (state.region !== "Todas" && item.region !== state.region) return false;
+        if (state.category !== "Todas" && item.category !== state.category) return false;
+        if (state.severity !== "Todas" && item.severity !== state.severity) return false;
+        if (state.search.trim() !== "") {
+          const q = state.search.toLowerCase();
+          const blob = `${item.title} ${item.country} ${item.category} ${item.cve} ${item.summary} ${item.sourceName}`.toLowerCase();
+          if (!blob.includes(q)) return false;
+        }
+        return true;
+      });
+    }
+
+    function severityBadge(sev) {
+      if (sev === "Crítica") {
+        return `<span class="rounded-full border border-rose-500/40 bg-rose-500/15 px-2.5 py-0.5 text-[11px] font-semibold text-rose-300">Crítica</span>`;
+      }
+      return `<span class="rounded-full border border-amber-500/40 bg-amber-500/15 px-2.5 py-0.5 text-[11px] font-semibold text-amber-300">Alta</span>`;
+    }
+
+    function renderKPIs() {
+      document.getElementById("kpi-total").textContent = INCIDENTS.length;
+      document.getElementById("kpi-critical").textContent = INCIDENTS.filter(i => i.severity === "Crítica").length;
+      document.getElementById("kpi-watchlist").textContent = state.watchlist.length;
+      document.getElementById("count-watchlist").textContent = state.watchlist.length;
+      document.getElementById("count-feed").textContent = INCIDENTS.length;
+    }
+
+    function renderCards() {
+      const grid = document.getElementById("incidents-grid");
+      const items = getFilteredIncidents();
+
+      if (items.length === 0) {
+        grid.innerHTML = `
+          <div class="col-span-full rounded-2xl border border-dashed border-slate-700 bg-slate-900/40 p-10 text-center">
+            <p class="text-sm font-semibold text-slate-300">No hay incidentes que coincidan con los filtros actuales.</p>
+            <p class="mt-1 text-xs text-slate-500">${state.activeTab === "watchlist" ? "Guarda incidentes usando el botón de estrella en cualquier tarjeta." : "Prueba limpiando los filtros de búsqueda."}</p>
+          </div>`;
+        return;
+      }
+
+      grid.innerHTML = items.map((item) => {
+        const inWatch = state.watchlist.includes(item.id);
+        return `
+          <article class="glass-panel flex flex-col justify-between rounded-2xl p-5 transition hover:border-cyan-500/50">
+            <div>
+              <div class="flex items-center justify-between gap-2">
+                <div class="flex flex-wrap items-center gap-1.5">
+                  ${severityBadge(item.severity)}
+                  <span class="rounded-full border border-slate-700 bg-slate-800/80 px-2.5 py-0.5 text-[11px] font-medium text-slate-300">${item.category}</span>
+                </div>
+                <button data-watch="${item.id}" type="button" title="Guardar en seguimiento" class="rounded-lg p-1.5 transition ${inWatch ? "text-emerald-400 bg-emerald-500/10" : "text-slate-400 hover:text-slate-200"}">
+                  <svg class="h-4 w-4" fill="${inWatch ? "currentColor" : "none"}" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z" />
+                  </svg>
+                </button>
+              </div>
+              <h3 class="mt-3 text-base font-bold leading-snug text-white">${item.title}</h3>
+              <p class="mt-1.5 text-xs text-slate-400">${item.date} · ${item.country} (${item.region})</p>
+              <p class="mt-3 line-clamp-3 text-sm leading-relaxed text-slate-300">${item.summary}</p>
+            </div>
+            <div class="mt-5 flex items-center justify-between gap-2 border-t border-slate-800/80 pt-3.5">
+              <a href="${item.sourceUrl}" target="_blank" rel="noopener noreferrer" class="text-xs font-medium text-cyan-400 hover:text-cyan-300 hover:underline">
+                ${item.sourceName} ↗
+              </a>
+              <button data-open="${item.id}" type="button" class="rounded-lg bg-slate-800 px-3 py-1.5 text-xs font-semibold text-slate-100 transition hover:bg-cyan-500 hover:text-slate-950">
+                Analizar
+              </button>
+            </div>
+          </article>
+        `;
+      }).join("");
+    }
+
+    function renderKevTable() {
+      const tbody = document.getElementById("cve-table-body");
+      tbody.innerHTML = KEV_LIST.map((row) => `
+        <tr class="transition hover:bg-slate-900/60">
+          <td class="whitespace-nowrap px-5 py-3.5 font-mono text-xs font-bold text-cyan-300">${row.id}</td>
+          <td class="px-5 py-3.5 font-medium text-white">${row.product}</td>
+          <td class="px-5 py-3.5 text-slate-300">${row.impact}</td>
+          <td class="whitespace-nowrap px-5 py-3.5">
+            <span class="rounded-full bg-rose-500/15 px-2.5 py-0.5 text-xs font-semibold text-rose-300">${row.status}</span>
+          </td>
+          <td class="whitespace-nowrap px-5 py-3.5">
+            <a href="${row.url}" target="_blank" rel="noopener noreferrer" class="text-xs font-semibold text-cyan-400 hover:underline">Ver aviso ↗</a>
+          </td>
+        </tr>
+      `).join("");
+    }
+
+    function openModal(id) {
+      const item = INCIDENTS.find(i => i.id === id);
+      if (!item) return;
+      state.selectedIncidentId = id;
+      document.getElementById("modal-badges").innerHTML = `
+        ${severityBadge(item.severity)}
+        <span class="rounded-full border border-slate-700 bg-slate-800 px-2.5 py-0.5 text-[11px] font-medium text-slate-300">${item.category}</span>
+        ${item.cve !== "N/A" ? `<span class="rounded-full border border-cyan-500/40 bg-cyan-500/10 px-2.5 py-0.5 font-mono text-[11px] font-semibold text-cyan-300">${item.cve}</span>` : ""}
+      `;
+      document.getElementById("modal-title").textContent = item.title;
+      document.getElementById("modal-meta").textContent = `${item.date} · ${item.country} · Región: ${item.region} · Fuente: ${item.sourceName}`;
+      document.getElementById("modal-summary").textContent = item.summary;
+      document.getElementById("modal-impact").textContent = item.impact;
+      document.getElementById("modal-mitigation").textContent = item.mitigation;
+      document.getElementById("modal-source-link").href = item.sourceUrl;
+      updateModalWatchButton();
+      const modal = document.getElementById("incident-modal");
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+    }
+
+    function updateModalWatchButton() {
+      const btn = document.getElementById("modal-watchlist-btn");
+      const inWatch = state.watchlist.includes(state.selectedIncidentId);
+      btn.textContent = inWatch ? "Quitar de seguimiento" : "Agregar a seguimiento";
+    }
+
+    function closeModal() {
+      const modal = document.getElementById("incident-modal");
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+    }
+
+    function toggleWatchlist(id) {
+      const idx = state.watchlist.indexOf(id);
+      if (idx === -1) {
+        state.watchlist.push(id);
+        showToast("Incidente agregado a tu lista de seguimiento");
+      } else {
+        state.watchlist.splice(idx, 1);
+        showToast("Incidente eliminado de seguimiento");
+      }
+      saveWatchlist();
+      renderKPIs();
+      renderCards();
+      if (state.selectedIncidentId === id) updateModalWatchButton();
+    }
+
+    function switchTab(tab) {
+      state.activeTab = tab;
+      document.querySelectorAll(".tab-btn").forEach((btn) => {
+        const active = btn.dataset.tab === tab;
+        btn.className = active
+          ? "tab-btn rounded-xl bg-cyan-500/20 px-4 py-2 text-xs font-semibold text-cyan-300 ring-1 ring-cyan-500/40 transition sm:text-sm"
+          : "tab-btn rounded-xl bg-slate-900 px-4 py-2 text-xs font-semibold text-slate-400 ring-1 ring-slate-800 transition hover:text-slate-200 sm:text-sm";
+      });
+
+      document.getElementById("panel-feed").classList.toggle("hidden", tab !== "feed" && tab !== "watchlist");
+      document.getElementById("panel-vulnerabilities").classList.toggle("hidden", tab !== "vulnerabilities");
+      document.getElementById("panel-latam").classList.toggle("hidden", tab !== "latam");
+
+      if (tab === "feed" || tab === "watchlist") renderCards();
+    }
+
+    function downloadFile(filename, content, mime) {
+      const blob = new Blob([content], { type: mime });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+    }
+
+    function initCharts() {
+      const catCounts = {};
+      INCIDENTS.forEach(i => { catCounts[i.category] = (catCounts[i.category] || 0) + 1; });
+
+      new Chart(document.getElementById("categoryChart"), {
+        type: "doughnut",
+        data: {
+          labels: Object.keys(catCounts),
+          datasets: [{
+            data: Object.values(catCounts),
+            backgroundColor: ["#06b6d4", "#f43f5e", "#f59e0b", "#8b5cf6", "#10b981", "#3b82f6"],
+            borderColor: "#0f172a",
+            borderWidth: 2
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: {
+              position: "bottom",
+              labels: { color: "#cbd5e1", boxWidth: 12, font: { size: 11 } }
+            }
+          }
+        }
+      });
+
+      const regions = ["Norteamérica", "Europa", "Asia-Pacífico", "Latinoamérica", "Global"];
+      const critData = regions.map(r => INCIDENTS.filter(i => i.region === r && i.severity === "Crítica").length);
+      const highData = regions.map(r => INCIDENTS.filter(i => i.region === r && i.severity === "Alta").length);
+
+      new Chart(document.getElementById("regionChart"), {
+        type: "bar",
+        data: {
+          labels: regions,
+          datasets: [
+            { label: "Crítica", data: critData, backgroundColor: "#f43f5e", borderRadius: 6 },
+            { label: "Alta", data: highData, backgroundColor: "#f59e0b", borderRadius: 6 }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          scales: {
+            x: { ticks: { color: "#94a3b8" }, grid: { color: "rgba(51,65,85,0.3)" } },
+            y: { beginAtZero: true, ticks: { stepSize: 1, color: "#94a3b8" }, grid: { color: "rgba(51,65,85,0.3)" } }
+          },
+          plugins: {
+            legend: { labels: { color: "#cbd5e1" } }
+          }
+        }
+      });
+    }
+
+    async function initMap() {
+      const container = document.getElementById("map-container");
+      const loading = document.getElementById("map-loading");
+      const tooltip = document.getElementById("map-tooltip");
+      try {
+        const res = await fetch("https://cdn.jsdelivr.net/npm/world-atlas@2.0.2/countries-110m.json");
+        if (!res.ok) throw new Error("Atlas unavailable");
+        const world = await res.json();
+        loading.remove();
+
+        const width = container.clientWidth || 720;
+        const height = container.clientHeight || 320;
+        const svg = d3.select(container).append("svg")
+          .attr("viewBox", `0 0 ${width} ${height}`)
+          .attr("class", "w-full h-full");
+
+        const projection = d3.geoNaturalEarth1().fitSize([width - 16, height - 16], topojson.feature(world, world.objects.countries));
+        const path = d3.geoPath().projection(projection);
+
+        svg.append("g")
+          .selectAll("path")
+          .data(topojson.feature(world, world.objects.countries).features)
+          .join("path")
+          .attr("class", "map-land")
+          .attr("d", path);
+
+        const nodes = svg.append("g").selectAll("g")
+          .data(INCIDENTS)
+          .join("g")
+          .attr("transform", d => {
+            const coords = projection([d.lng, d.lat]);
+            return coords ? `translate(${coords[0]}, ${coords[1]})` : "translate(-100,-100)";
+          })
+          .style("cursor", "pointer");
+
+        nodes.append("circle")
+          .attr("r", d => d.severity === "Crítica" ? 9 : 7)
+          .attr("fill", d => d.severity === "Crítica" ? "rgba(244, 63, 94, 0.35)" : "rgba(245, 158, 11, 0.35)")
+          .attr("class", "pulse-ring");
+
+        nodes.append("circle")
+          .attr("r", d => d.severity === "Crítica" ? 5 : 4)
+          .attr("fill", d => d.severity === "Crítica" ? "#f43f5e" : "#f59e0b")
+          .attr("stroke", "#020617")
+          .attr("stroke-width", 1.5);
+
+        nodes.on("mouseenter", (event, d) => {
+          tooltip.innerHTML = `<div class="font-bold text-white">${d.country}</div><div class="mt-0.5 text-slate-300">${d.title}</div>`;
+          tooltip.style.left = `${Math.min(event.offsetX + 12, width - 220)}px`;
+          tooltip.style.top = `${Math.max(event.offsetY - 12, 8)}px`;
+          tooltip.classList.remove("hidden");
+        }).on("mouseleave", () => {
+          tooltip.classList.add("hidden");
+        }).on("click", (_, d) => {
+          openModal(d.id);
+        });
+      } catch (err) {
+        loading.textContent = "Mapa vectorial no disponible sin conexión externa; explora los incidentes en las tarjetas inferiores.";
+      }
+    }
+
+    // Event Listeners
+    document.getElementById("filter-search").addEventListener("input", (e) => {
+      state.search = e.target.value;
+      renderCards();
+    });
+    document.getElementById("filter-region").addEventListener("change", (e) => {
+      state.region = e.target.value;
+      renderCards();
+    });
+    document.getElementById("filter-category").addEventListener("change", (e) => {
+      state.category = e.target.value;
+      renderCards();
+    });
+    document.getElementById("filter-severity").addEventListener("change", (e) => {
+      state.severity = e.target.value;
+      renderCards();
+    });
+    document.getElementById("btn-reset-filters").addEventListener("click", () => {
+      state.search = "";
+      state.region = "Todas";
+      state.category = "Todas";
+      state.severity = "Todas";
+      document.getElementById("filter-search").value = "";
+      document.getElementById("filter-region").value = "Todas";
+      document.getElementById("filter-category").value = "Todas";
+      document.getElementById("filter-severity").value = "Todas";
+      renderCards();
+      showToast("Filtros restablecidos");
+    });
+
+    document.querySelectorAll(".tab-btn").forEach((btn) => {
+      btn.addEventListener("click", () => switchTab(btn.dataset.tab));
+    });
+
+    document.getElementById("incidents-grid").addEventListener("click", (e) => {
+      const openBtn = e.target.closest("[data-open]");
+      if (openBtn) openModal(openBtn.dataset.open);
+      const watchBtn = e.target.closest("[data-watch]");
+      if (watchBtn) toggleWatchlist(watchBtn.dataset.watch);
+    });
+
+    document.getElementById("modal-close").addEventListener("click", closeModal);
+    document.getElementById("incident-modal").addEventListener("click", (e) => {
+      if (e.target.id === "incident-modal") closeModal();
+    });
+    document.getElementById("modal-watchlist-btn").addEventListener("click", () => {
+      if (state.selectedIncidentId) toggleWatchlist(state.selectedIncidentId);
+    });
+
+    document.getElementById("btn-export-json").addEventListener("click", () => {
+      const data = getFilteredIncidents();
+      downloadFile("cyberpulse_incidentes_nov2026.json", JSON.stringify(data, null, 2), "application/json");
+      showToast(`Exportados ${data.length} incidentes en JSON`);
+    });
+
+    document.getElementById("btn-export-csv").addEventListener("click", () => {
+      const data = getFilteredIncidents();
+      const headers = ["ID", "Fecha", "Titulo", "Region", "Pais", "Categoria", "Severidad", "CVE", "Fuente", "URL"];
+      const rows = data.map(d => [d.id, d.date, d.title, d.region, d.country, d.category, d.severity, d.cve, d.sourceName, d.sourceUrl]
+        .map(v => `"${String(v).replace(/"/g, '""')}"`).join(","));
+      downloadFile("cyberpulse_incidentes_nov2026.csv", [headers.join(","), ...rows].join("\n"), "text/csv;charset=utf-8");
+      showToast(`Exportados ${data.length} incidentes en CSV`);
+    });
+
+    // Dynamic loader from data/incidents.json (updated automatically by GitHub Actions)
+    async function bootstrapPortal() {
+      try {
+        const res = await fetch(`./data/incidents.json?t=${Date.now()}`);
+        if (res.ok) {
+          const payload = await res.json();
+          if (Array.isArray(payload.incidents) && payload.incidents.length > 0) {
+            INCIDENTS = payload.incidents;
+          }
+          if (Array.isArray(payload.kevList) && payload.kevList.length > 0) {
+            KEV_LIST = payload.kevList;
+          }
+          const lbl = document.getElementById("last-updated");
+          if (lbl && payload.updatedAt) {
+            lbl.textContent = new Date(payload.updatedAt).toLocaleString("es-MX", {
+              dateStyle: "medium",
+              timeStyle: "short"
+            });
+          }
+        }
+      } catch (e) {
+        console.warn("Usando datos embebidos de respaldo:", e);
+      }
+      renderKPIs();
+      renderCards();
+      renderKevTable();
+      initCharts();
+      initMap();
+    }
+    bootstrapPortal();
+  </script>
+</body>
+</html>
