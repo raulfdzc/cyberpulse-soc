@@ -764,6 +764,19 @@
       return `<span class="rounded-full border border-amber-500/40 bg-amber-500/15 px-2.5 py-0.5 text-[11px] font-semibold text-amber-300">Alta</span>`;
     }
 
+    const cutoffEl = document.getElementById("header-cutoff");
+      if (cutoffEl) {
+        const fechas = INCIDENTS.map(i => i.date).filter(Boolean).sort();
+        const ultima = fechas.length ? fechas[fechas.length - 1] : null;
+        if (ultima) {
+          const [y, m, d] = ultima.split("-");
+          const meses = ["Ene", "Feb", "Mar", "Abr", "May", "Jun", "Jul", "Ago", "Sep", "Oct", "Nov", "Dic"];
+          cutoffEl.textContent = `${parseInt(d, 10)} ${meses[parseInt(m, 10) - 1]} ${y}`;
+        } else {
+          cutoffEl.textContent = new Date().toLocaleDateString("es-MX", { day: "numeric", month: "short", year: "numeric" });
+        }
+      }
+
     function renderKPIs() {
       document.getElementById("kpi-total").textContent = INCIDENTS.length;
       document.getElementById("kpi-critical").textContent = INCIDENTS.filter(i => i.severity === "Crítica").length;
