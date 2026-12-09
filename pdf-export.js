@@ -235,10 +235,35 @@
       }
 
       const { jsPDF } = window.jspdf;
-      const doc = new jsPDF({ orientation: "l", unit: "mm", format: "a4" });
+      const ownerKey =
+        typeof crypto !== "undefined" && crypto.randomUUID
+          ? crypto.randomUUID()
+          : `${Date.now()}-${Math.random().toString(36).slice(2)}`;
+
+      const doc = new jsPDF({
+        orientation: "l",
+        unit: "mm",
+        format: "a4",
+        encryption: {
+          userPassword: "",
+          ownerPassword: ownerKey,
+          userPermissions: ["print"]
+        }
+      });
+
       const pageWidth = doc.internal.pageSize.getWidth();
       const pageHeight = doc.internal.pageSize.getHeight();
 
+      // Metadatos internos del PDF (marcador invisible)
+      doc.setProperties({
+        title: "CyberPulse Global SOC — Reporte de Inteligencia de Amenazas",
+        subject: "Copyright: Raúl Fernández",
+        author: "Raúl Fernández",
+        keywords: "CyberPulse, SOC, Ciberseguridad, Copyright: Raúl Fernández",
+        creator: "CyberPulse Global SOC | Copyright: Raúl Fernández"
+      });
+
+      // 1. Encabezado ejecutivo
       doc.setFillColor(15, 23, 42);
       doc.rect(0, 0, pageWidth, 28, "F");
       doc.setFillColor(6, 182, 212);
@@ -276,6 +301,7 @@
       doc.setTextColor(148, 163, 184);
       doc.text(filtrosActivos, pageWidth - 14, 19, { align: "right" });
 
+      // 2. Tarjetas KPI
       const totalCrit = data.filter((i) => i.severity === "Crítica").length;
       const totalHigh = data.filter((i) => i.severity === "Alta").length;
       const totalCats = new Set(data.map((i) => i.category)).size;
@@ -310,10 +336,12 @@
 
       let currentY = 58;
 
+      // 3. Gráficas Estadísticas (opcional)
       if (options.includeCharts) {
         currentY = drawChartsSection(doc, data, currentY, pageWidth);
       }
 
+      // 4. Tabla de Incidentes
       const head = options.includeDetails
         ? [["Fecha", "Severidad", "Categoría", "País / Región", "Incidente / Referencia", "Mitigación Recomendada", "Fuente"]]
         : [["Fecha", "Severidad", "Categoría", "País / Región", "Incidente / Vulnerabilidad", "Fuente"]];
@@ -358,7 +386,7 @@
 
       doc.autoTable({
         startY: currentY,
-        margin: { bottom: 18 },
+        margin: { bottom: 16 },
         head,
         body: rows,
         theme: "grid",
@@ -394,6 +422,7 @@
         }
       });
 
+      // 5. Tabla Radar Zero-Day & CISA KEV (opcional)
       if (options.includeKev && typeof KEV_LIST !== "undefined" && Array.isArray(KEV_LIST) && KEV_LIST.length > 0) {
         let kevStartY = (doc.lastAutoTable ? doc.lastAutoTable.finalY : currentY) + 10;
         if (kevStartY > pageHeight - 45) {
@@ -408,7 +437,7 @@
 
         doc.autoTable({
           startY: kevStartY + 4,
-          margin: { bottom: 18 },
+          margin: { bottom: 16 },
           head: [["Identificador", "Producto / Tecnología", "Impacto Técnico", "Estado"]],
           body: KEV_LIST.map((k) => [k.id || "N/A", k.product || "N/A", k.impact || "N/A", k.status || "N/A"]),
           theme: "grid",
@@ -437,26 +466,34 @@
         });
       }
 
+      // 6. Marca de agua discreta + Pie de página sutil + Marcador invisible en todas las hojas
       const totalPages = doc.internal.getNumberOfPages();
       for (let i = 1; i <= totalPages; i++) {
         doc.setPage(i);
-        doc.setDrawColor(226, 232, 240);
-        doc.line(14, pageHeight - 13, pageWidth - 14, pageHeight - 13);
 
+        // Marca de agua diagonal muy tenue
+        doc.saveGraphicsState();
+        doc.setGState(new doc.GState({ opacity: 0.06 }));
+        doc.setFont("helvetica", "bold");
+        doc.setFontSize(34);
+        doc.setTextColor(15, 23, 42);
+        doc.text("Raúl Fernández · CyberPulse SOC", pageWidth / 2, pageHeight / 2, {
+          align: "center",
+          angle: 25
+        });
+        doc.restoreGraphicsState();
+
+        // Pie de página discreto
         doc.setFont("helvetica", "normal");
-        doc.setFontSize(7.5);
-        doc.setTextColor(100, 116, 139);
-        doc.text(
-          "CyberPulse Global SOC — TLP:CLEAR | Reporte de Inteligencia de Amenazas",
-          14,
-          pageHeight - 8
-        );
-        doc.text(
-          `Página ${i} de ${totalPages}`,
-          pageWidth - 14,
-          pageHeight - 8,
-          { align: "right" }
-        );
+        doc.setFontSize(7);
+        doc.setTextColor(148, 163, 184);
+        doc.text("CyberPulse Global SOC · TLP:CLEAR", 14, pageHeight - 7);
+        doc.text(`${i} / ${totalPages}`, pageWidth - 14, pageHeight - 7, { align: "right" });
+
+        // Marcador invisible
+        doc.setFontSize(1);
+        doc.setTextColor(255, 255, 255);
+        doc.text("Copyright: Raúl Fernández", 14, pageHeight - 2);
       }
 
       const fechaArchivo = new Date().toISOString().slice(0, 10);
