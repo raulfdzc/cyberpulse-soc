@@ -487,7 +487,7 @@
         doc.setFont("helvetica", "normal");
         doc.setFontSize(7);
         doc.setTextColor(148, 163, 184);
-        doc.text("CyberPulse Global SOC · TLP:CLEAR", 14, pageHeight - 7);
+        doc.text("CyberPulse | Raúl Fernández ©️2026 ", 14, pageHeight - 7);
         doc.text(`${i} / ${totalPages}`, pageWidth - 14, pageHeight - 7, { align: "right" });
 
         // Marcador invisible
