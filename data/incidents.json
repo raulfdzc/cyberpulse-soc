@@ -1,6 +1,40 @@
 {
-  "updatedAt": "2026-12-25T13:40:14-06:00",
+  "updatedAt": "2026-12-26T02:27:18-06:00",
   "incidents": [
+    {
+      "id": "inc-b1b86a7fbec9",
+      "title": "INTERPOL-Led Cyber Fraud Operation Seizes $142 Million, Identifies 5,760 Suspects",
+      "date": "2026-12-26",
+      "region": "Norteamérica",
+      "country": "Estados Unidos / Norteamérica",
+      "lat": 38.9072,
+      "lng": -77.0369,
+      "category": "Brecha de Datos",
+      "severity": "Crítica",
+      "cve": "N/A",
+      "summary": "A global law enforcement operation has led to the identification of 5,760 suspects and the seizure of about $142 million in assets as part of ongoing efforts to tackle cyber-enabled financial crime. The five-month-long effort, dubbed Operation HAECHI-VII, took place between July and November 2026 and targeted various kinds of cyber-enable...",
+      "impact": "Incidente reportado por The Hacker News en categoría Brecha de Datos. Revisar detalle técnico en la fuente original.",
+      "mitigation": "Auditar cuentas y sesiones activas, forzar rotación de credenciales expuestas, exigir MFA y alertar ante campañas de phishing derivadas.",
+      "sourceName": "The Hacker News",
+      "sourceUrl": "https://thehackernews.com/2026/12/interpol-led-cyber-fraud-operation.html"
+    },
+    {
+      "id": "inc-ae7e46dbea82",
+      "title": "WebRTC Skimmer May Have Stolen 32,000+ Supré Customers’ Credit Card Data",
+      "date": "2026-12-26",
+      "region": "Asia-Pacífico",
+      "country": "Asia-Pacífico",
+      "lat": 35.6762,
+      "lng": 139.6503,
+      "category": "Brecha de Datos",
+      "severity": "Alta",
+      "cve": "N/A",
+      "summary": "Australian fashion retailer Supré has disclosed that more than 32,000 customers may have had their credit card information stolen by threat actors as part of a skimming attack that recently came to light. According to ABC News, the skimmer was present on the retailer's checkout page from November 10 until December 24, 2026. In a statement...",
+      "impact": "Incidente reportado por The Hacker News en categoría Brecha de Datos. Revisar detalle técnico en la fuente original.",
+      "mitigation": "Auditar cuentas y sesiones activas, forzar rotación de credenciales expuestas, exigir MFA y alertar ante campañas de phishing derivadas.",
+      "sourceName": "The Hacker News",
+      "sourceUrl": "https://thehackernews.com/2026/12/webrtc-skimmer-may-have-stolen-32000.html"
+    },
     {
       "id": "inc-6db379bbc81e",
       "title": "Adminer Fixes Critical Pre-Auth RCE Flaw, But Official Docker Image Still Ships Vulnerable Version",
@@ -1666,40 +1700,6 @@
       "mitigation": "Verificar exposición de dominios/CURP/correos en muestras filtradas, rotar credenciales, activar MFA resistente a phishing y proteger líneas contra SIM swapping.",
       "sourceName": "The Record",
       "sourceUrl": "https://therecord.media/usps-contained-cyberattack-after-suspicious-activity"
-    },
-    {
-      "id": "inc-01f3694520c7",
-      "title": "U.S. Unseals ShinyHunters Indictment Over Alleged Hacks of More Than 60 Companies",
-      "date": "2026-12-22",
-      "region": "Norteamérica",
-      "country": "Estados Unidos / Norteamérica",
-      "lat": 38.9072,
-      "lng": -77.0369,
-      "category": "Ransomware",
-      "severity": "Alta",
-      "cve": "N/A",
-      "summary": "The U.S. Department of Justice (DoJ) on Monday unsealed an indictment revealing the identities of two members of the notorious ShinyHunters hacking and extortion group. The indictment, originally returned in December 2025, has charged Adel Zohair El Mainy (aka Yuro and YuroSH), 23, of Bolbec, France, and Rafael Lenoir (aka Hollow, Clown P...",
-      "impact": "Incidente reportado por The Hacker News en categoría Ransomware. Revisar detalle técnico en la fuente original.",
-      "mitigation": "Validar copias de seguridad inmutables (3-2-1), aislar segmentos comprometidos, revisar telemetría EDR y auditar accesos remotos/VPN.",
-      "sourceName": "The Hacker News",
-      "sourceUrl": "https://thehackernews.com/2026/12/us-unseals-shinyhunters-indictment-over.html"
-    },
-    {
-      "id": "inc-03e08597eded",
-      "title": "Microsoft Links Ivanti Credential Abuse to Suspected AI-Assisted Storm-3429 Campaign",
-      "date": "2026-12-22",
-      "region": "Global",
-      "country": "Global",
-      "lat": 48.8566,
-      "lng": 2.3522,
-      "category": "Brecha de Datos",
-      "severity": "Alta",
-      "cve": "N/A",
-      "summary": "Microsoft on Monday disclosed details of an artificial intelligence (AI)-assisted campaign that has targeted Ivanti's service principals and application integrations created under Entra ID tenants since December 19, 2026. The campaign is being tracked by the tech giant under the moniker Storm-3429. \"The activity involved unauthorized acce...",
-      "impact": "Incidente reportado por The Hacker News en categoría Brecha de Datos. Revisar detalle técnico en la fuente original.",
-      "mitigation": "Auditar cuentas y sesiones activas, forzar rotación de credenciales expuestas, exigir MFA y alertar ante campañas de phishing derivadas.",
-      "sourceName": "The Hacker News",
-      "sourceUrl": "https://thehackernews.com/2026/12/microsoft-links-ivanti-credential-abuse.html"
     }
   ],
   "kevList": [
