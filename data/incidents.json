@@ -1,6 +1,40 @@
 {
-  "updatedAt": "2026-12-26T12:42:43-06:00",
+  "updatedAt": "2026-12-27T12:46:28-06:00",
   "incidents": [
+    {
+      "id": "inc-38569d1f2dc8",
+      "title": "Vodafone data breach exposes banking details of some UK customers",
+      "date": "2026-12-27",
+      "region": "Europa",
+      "country": "Europa",
+      "lat": 50.1109,
+      "lng": 8.6821,
+      "category": "Brecha de Datos",
+      "severity": "Alta",
+      "cve": "N/A",
+      "summary": "Vodafone has confirmed a data breach affecting fewer than 25,000 UK customers, potentially exposing personal information, bank account details, and partial payment card information. [...]",
+      "impact": "Incidente reportado por BleepingComputer en categoría Brecha de Datos. Revisar detalle técnico en la fuente original.",
+      "mitigation": "Auditar cuentas y sesiones activas, forzar rotación de credenciales expuestas, exigir MFA y alertar ante campañas de phishing derivadas.",
+      "sourceName": "BleepingComputer",
+      "sourceUrl": "https://www.bleepingcomputer.com/news/security/vodafone-data-breach-exposes-banking-details-of-some-uk-customers/"
+    },
+    {
+      "id": "inc-f3a6a4f5a1c8",
+      "title": "Rogers warns of data breach impacting internet and TV customers",
+      "date": "2026-12-27",
+      "region": "Global",
+      "country": "Global",
+      "lat": 48.8566,
+      "lng": 2.3522,
+      "category": "Data Leaks / Foros",
+      "severity": "Alta",
+      "cve": "N/A",
+      "summary": "Canadian telecommunications giant Rogers Communications is warning customers of a data breach after attackers gained access to an internal system containing customer information. [...]",
+      "impact": "Incidente reportado por BleepingComputer en categoría Data Leaks / Foros. Revisar detalle técnico en la fuente original.",
+      "mitigation": "Verificar exposición de dominios/CURP/correos en muestras filtradas, rotar credenciales, activar MFA resistente a phishing y proteger líneas contra SIM swapping.",
+      "sourceName": "BleepingComputer",
+      "sourceUrl": "https://www.bleepingcomputer.com/news/security/rogers-warns-of-data-breach-impacting-internet-and-tv-customers/"
+    },
     {
       "id": "inc-d83bcec0872d",
       "title": "Orlando Health confirms disruption caused by AI-powered ARTEX cyberattack",
@@ -1666,40 +1700,6 @@
       "mitigation": "Verificar exposición de dominios/CURP/correos en muestras filtradas, rotar credenciales, activar MFA resistente a phishing y proteger líneas contra SIM swapping.",
       "sourceName": "SecurityWeek",
       "sourceUrl": "https://www.securityweek.com/cyberattack-disrupts-healthcare-platform-used-by-65000-us-practitioners/"
-    },
-    {
-      "id": "inc-6349c326bdd2",
-      "title": "US Charges Two Suspected ShinyHunters Hackers Held in France",
-      "date": "2026-12-22",
-      "region": "Norteamérica",
-      "country": "Estados Unidos / Norteamérica",
-      "lat": 38.9072,
-      "lng": -77.0369,
-      "category": "Data Leaks / Foros",
-      "severity": "Alta",
-      "cve": "N/A",
-      "summary": "Adel Zohair El Mainy and Rafael Lenoir allegedly participated in ShinyHunters operations starting in 2020 and established BreachForums v2 in 2023. The post US Charges Two Suspected ShinyHunters Hackers Held in France appeared first on SecurityWeek .",
-      "impact": "Incidente reportado por SecurityWeek en categoría Data Leaks / Foros. Revisar detalle técnico en la fuente original.",
-      "mitigation": "Verificar exposición de dominios/CURP/correos en muestras filtradas, rotar credenciales, activar MFA resistente a phishing y proteger líneas contra SIM swapping.",
-      "sourceName": "SecurityWeek",
-      "sourceUrl": "https://www.securityweek.com/us-charges-two-suspected-shinyhunters-hackers-held-in-france/"
-    },
-    {
-      "id": "inc-3be33b8b4a2e",
-      "title": "Microsoft CEO Satya Nadella Takes Aim at AI Labs’ Pricing for Cyber Defense",
-      "date": "2026-12-22",
-      "region": "Global",
-      "country": "Global",
-      "lat": 48.8566,
-      "lng": 2.3522,
-      "category": "Brecha de Datos",
-      "severity": "Alta",
-      "cve": "N/A",
-      "summary": "Nadella echoed concerns other industry leaders have voiced about the increasingly low barrier to sophisticated cyberattacks. The post Microsoft CEO Satya Nadella Takes Aim at AI Labs’ Pricing for Cyber Defense appeared first on SecurityWeek .",
-      "impact": "Incidente reportado por SecurityWeek en categoría Brecha de Datos. Revisar detalle técnico en la fuente original.",
-      "mitigation": "Auditar cuentas y sesiones activas, forzar rotación de credenciales expuestas, exigir MFA y alertar ante campañas de phishing derivadas.",
-      "sourceName": "SecurityWeek",
-      "sourceUrl": "https://www.securityweek.com/microsoft-ceo-satya-nadella-takes-aim-at-ai-labs-pricing-for-cyber-defense/"
     }
   ],
   "kevList": [
