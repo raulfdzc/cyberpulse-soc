@@ -1,6 +1,23 @@
 {
-  "updatedAt": "2027-01-01T15:13:31-06:00",
+  "updatedAt": "2027-01-02T02:56:22-06:00",
   "incidents": [
+    {
+      "id": "inc-139acd1180ef",
+      "title": "New d0wnp0ur Exploit Kit Targets iOS 27 Users Through Hacked Websites Without User Interaction",
+      "date": "2027-01-02",
+      "region": "Global",
+      "country": "Global",
+      "lat": 48.8566,
+      "lng": 2.3522,
+      "category": "Zero-Day / CVE",
+      "severity": "Alta",
+      "cve": "CVE-2026-132519",
+      "summary": "The first known exploit chain targeting iOS 27 has emerged and threat actors are actively using it to infect targets via Apple's Safari web browser, according to new findings from iVerify and Report URI. The exploit code has been codenamed d0wnp0ur, a reference to an exploit chain called sl0pra1n on which it's based. Specifically, it leve...",
+      "impact": "Incidente reportado por The Hacker News en categoría Zero-Day / CVE. Revisar detalle técnico en la fuente original.",
+      "mitigation": "Verificar inventario de versiones afectadas, aplicar los parches oficiales del fabricante y restringir exposición a internet mientras se completa la remediación.",
+      "sourceName": "The Hacker News",
+      "sourceUrl": "https://thehackernews.com/2027/01/new-d0wnp0ur-exploit-kit-targets-ios-27.html"
+    },
     {
       "id": "inc-f70d61ed017d",
       "title": "AI-Powered Autonomous Pentesting in 2027: Why Proof of Exploit Beats Vulnerability Count",
@@ -1683,23 +1700,6 @@
       "mitigation": "Revisar logs de autenticación, cazar persistencia (túneles SSH/web shells) y endurecer controles de tráfico saliente (egress).",
       "sourceName": "The Record",
       "sourceUrl": "https://therecord.media/citrix-cyberattack-breach-cloud"
-    },
-    {
-      "id": "inc-3bc5bd7cdf77",
-      "title": "Lantern VPN Breach Exposed Android and Linux Signing Keys, Direct APK Downloads Still Use One",
-      "date": "2026-12-29",
-      "region": "Global",
-      "country": "Global",
-      "lat": 48.8566,
-      "lng": 2.3522,
-      "category": "Brecha de Datos",
-      "severity": "Alta",
-      "cve": "N/A",
-      "summary": "Lantern, a nonprofit VPN built to get around internet censorship, kept signing the Android app on its own download channel with a key exposed in its December breach. A test build released on Sunday still carries that signature, a check by The Hacker News confirmed today. There is no public evidence that anyone has used the key to push a f...",
-      "impact": "Incidente reportado por The Hacker News en categoría Brecha de Datos. Revisar detalle técnico en la fuente original.",
-      "mitigation": "Auditar cuentas y sesiones activas, forzar rotación de credenciales expuestas, exigir MFA y alertar ante campañas de phishing derivadas.",
-      "sourceName": "The Hacker News",
-      "sourceUrl": "https://thehackernews.com/2026/12/lantern-vpn-breach-exposed-android-and.html"
     }
   ],
   "kevList": [
